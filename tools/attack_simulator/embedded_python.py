@@ -79,6 +79,11 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def text_sha256(path):
+    """The digest of a text, whatever line ends the checkout gave it (git writes CRLF on Windows)."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def download(url, path):
     command = ["curl", "--fail", "--silent", "--show-error", "--location", "--proto", "=https,file"]
     command += ["--retry", "5", "--connect-timeout", "20", "--max-time", "900", "--output", str(path), url]
@@ -133,7 +138,7 @@ def missing_licences(platform, runtime):
         path = LICENSES / name
         if not path.is_file():
             problems.append(f"licenses/{name} is gone")
-        elif sha256(path) != digest:
+        elif text_sha256(path) != digest:
             problems.append(f"licenses/{name} is not the text of build {pin['tag']}: run `embedded_python.py pin`")
     for module, names in pin["libraries"][platform].items():
         files = [p for p in runtime.rglob(f"{module}.*") if p.suffix in (".so", ".pyd")]
@@ -262,7 +267,7 @@ def pin(version, tag):
     for name, text in sorted(texts.items()):
         text = re.sub(rb"[ \t]+\n", b"\n", text).rstrip(b"\n") + b"\n"
         (LICENSES / name).write_bytes(text)
-        content["licenses"][name] = sha256(LICENSES / name)
+        content["licenses"][name] = text_sha256(LICENSES / name)
     save(PIN, content)
     save(LIST, listed)
 

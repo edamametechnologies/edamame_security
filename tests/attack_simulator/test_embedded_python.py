@@ -14,6 +14,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -28,6 +29,13 @@ import embedded_python as ep  # noqa: E402  (from APP_DIR, after sys.path insert
 
 LINUX = "x86_64-unknown-linux-gnu"
 SCRIPTS = ("build_linux.sh", "build_macos_app.sh", "build_windows.ps1")
+
+# The notices generator of this run, when there is one: the tests below put a
+# stand-in in its place.
+try:
+    REAL_GENERATOR = ep.generator()
+except ep.BuildError:
+    REAL_GENERATOR = None
 
 # A stand-in for the notices generator: it writes what it was asked for.
 GENERATOR = """import sys
@@ -61,9 +69,26 @@ class ThePin(unittest.TestCase):
         self.assertEqual(names, set(self.pin["licenses"]))
         self.assertEqual(names, {p.name for p in ep.LICENSES.iterdir()})
         for name, digest in self.pin["licenses"].items():
-            self.assertEqual(ep.sha256(ep.LICENSES / name), digest, name)
+            self.assertEqual(ep.text_sha256(ep.LICENSES / name), digest, name)
         cpython = next(e for e in self.list if e["name"] == "CPython")
         self.assertEqual(cpython["version"], self.pin["version"])
+
+    def test_the_notices_generator_takes_the_list_on_every_platform(self):
+        # A licence named in the list and absent from its texts stops a build:
+        # found here, before one starts.
+        if REAL_GENERATOR is None:
+            self.skipTest("no notices generator here: set EDAMAME_NOTICES_GENERATOR")
+        with tempfile.TemporaryDirectory() as directory:
+            for platform in sorted(set(ep.PLATFORMS.values())):
+                command = [sys.executable, "-I", "-B", str(REAL_GENERATOR), "generate"]
+                command += ["--product", "EDAMAME Attack Simulator", "--version", "9.8.7", "--platform", platform]
+                command += ["--repository", str(APP_DIR), "--notices", str(Path(directory) / f"{platform}.txt")]
+                command += ["--sbom", str(Path(directory) / f"{platform}.json")]
+                command += ["--with", "msvc-runtime"] if platform == "windows" else []
+                done = subprocess.run(command, capture_output=True, text=True)
+                self.assertEqual(done.returncode, 0, f"{platform}: {done.stdout}{done.stderr}")
+                notices = (Path(directory) / f"{platform}.txt").read_text(encoding="utf-8")
+                self.assertIn("PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2", notices)
 
     def test_the_build_scripts_use_the_pin_and_check_the_bundle(self):
         for name in SCRIPTS:
@@ -131,6 +156,11 @@ class ABundle(unittest.TestCase):
             (texts / path.name).write_bytes(path.read_bytes())
         real, ep.LICENSES = ep.LICENSES, texts
         self.addCleanup(setattr, ep, "LICENSES", real)
+        self.assertEqual(self.finish()[0], 0)
+        (self.root / "bundle" / "third-party-notices.txt").unlink()
+        # git on Windows checks the texts out with CRLF: they are the same texts.
+        for path in ep.LICENSES.iterdir():
+            (texts / path.name).write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
         self.assertEqual(self.finish()[0], 0)
         (self.root / "bundle" / "third-party-notices.txt").unlink()
         (texts / "LICENSE.tcl.txt").write_text("another text")

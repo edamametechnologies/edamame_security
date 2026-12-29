@@ -4,7 +4,7 @@
     {
       "name": "CPython",
       "version": "3.11.18",
-      "license": "Python-2.0 AND CNRI-Python",
+      "license": "Python-2.0",
       "license_files": [
         "licenses/LICENSE.cpython.txt",
         "licenses/cpython-incorporated-software.txt"
@@ -304,7 +304,7 @@
       },
       "version": "6.5",
       "download": "ncurses",
-      "license": "X11",
+      "license_name": "X11-distribute-modifications-variant",
       "license_files": [
         "licenses/LICENSE.ncurses.txt"
       ],
@@ -357,7 +357,7 @@
       },
       "version": "1.0.12",
       "download": "libXau",
-      "license": "MIT",
+      "license_name": "MIT-open-group",
       "license_files": [
         "licenses/LICENSE.libXau.txt"
       ],
@@ -391,7 +391,7 @@
       },
       "version": "2.3.9",
       "download": "libXft",
-      "license": "MIT",
+      "license_name": "HPND-sell-variant",
       "license_files": [
         "licenses/LICENSE.libXft.txt"
       ],
@@ -408,7 +408,7 @@
       },
       "version": "0.9.12",
       "download": "libXrender",
-      "license": "MIT",
+      "license_name": "HPND-sell-variant",
       "license_files": [
         "licenses/LICENSE.libXrender.txt"
       ],
