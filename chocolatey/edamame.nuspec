@@ -20,7 +20,7 @@
     <tags>edamame security privacy endpoint-security</tags>
     <summary>Desktop security application with full UI and enhanced capabilities</summary>
     <description>EDAMAME Security is your all-in-one tool to secure, understand, and prove your dev workstation—from OS to network.</description>
-    <licenseUrl>https://github.com/edamametechnologies/edamame_security/blob/main/LICENSE</licenseUrl>
+    <licenseUrl>https://www.edamame.tech/terms-of-service/terms-of-service</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <releaseNotes>https://github.com/edamametechnologies/edamame_security/releases</releaseNotes>
   </metadata>

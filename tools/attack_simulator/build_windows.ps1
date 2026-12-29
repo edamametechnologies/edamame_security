@@ -3,11 +3,11 @@
   Build a self-contained Windows bundle of the EDAMAME Attack Simulator.
 
 .DESCRIPTION
-  Embeds its own standalone CPython (fetched with uv) plus the EDAMAME trigger
-  scripts, their catalog.json, and a tiny GUI launcher .exe built from
-  launcher_windows.c. Recipients do not need Python installed.
+  Embeds its own standalone CPython (the build that embedded_python.json names)
+  plus the EDAMAME trigger scripts, their catalog.json, a tiny GUI launcher .exe
+  built from launcher_windows.c, the third-party notices and the SBOM.
+  Recipients do not need Python installed.
 
-  The embedded Python version is EDAMAME_EMBED_PYTHON_VERSION (default 3.11).
   The asset version is read from .\VERSION. When the AZURE_SIGN_* env vars are
   present the launcher is Authenticode signed with AzureSignTool before the zip
   is sealed.
@@ -20,9 +20,12 @@
   (tests\security\triggers), which carry catalog.json. CI builds this app from
   the edamame_security checkout with the triggers from the edamame_posture
   checkout.
+  Optional env var EDAMAME_NOTICES_GENERATOR: tools\notices\notices.py of an
+  edamame_foundation checkout (default: the one beside this repository).
 
 .OUTPUTS
-  Prints "ARTIFACT=<path>" with the produced .zip path as its last line.
+  Prints "ARTIFACT=<path>" with the produced .zip path as its last line; the
+  release's copies of the notices and of the SBOM are beside it.
 #>
 [CmdletBinding()]
 param(
@@ -35,7 +38,8 @@ Set-StrictMode -Version Latest
 $PanelDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not $DistDir) { $DistDir = Join-Path $PanelDir 'dist' }
 
-$PythonVersion = if ($env:EDAMAME_EMBED_PYTHON_VERSION) { $env:EDAMAME_EMBED_PYTHON_VERSION } else { '3.11' }
+$Platform = 'x86_64-pc-windows-msvc'
+$EmbeddedPython = Join-Path $PanelDir 'embedded_python.py'
 
 $VersionFile = Join-Path $PanelDir 'VERSION'
 if (Test-Path $VersionFile) {
@@ -64,7 +68,7 @@ if (-not (Test-Path (Join-Path $TriggersSrc 'catalog.json'))) {
 }
 
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
-  throw 'uv is required to fetch a relocatable CPython (https://github.com/astral-sh/uv)'
+  throw 'uv is required to run embedded_python.py, which fetches the runtime (https://github.com/astral-sh/uv)'
 }
 
 $AppName = 'EDAMAME Attack Simulator'
@@ -72,28 +76,24 @@ $BundleDir = Join-Path $DistDir $AppName
 if (Test-Path $BundleDir) { Remove-Item -Recurse -Force $BundleDir }
 New-Item -ItemType Directory -Force -Path $BundleDir | Out-Null
 
-# --- Fetch a standalone (managed) CPython ----------------------------------
-$env:UV_PYTHON_PREFERENCE = 'only-managed'
-Write-Host "Installing relocatable CPython $PythonVersion (x64)..."
-uv python install $PythonVersion
-if ($LASTEXITCODE -ne 0) { throw "uv python install $PythonVersion failed" }
+# --- Fetch the pinned standalone CPython into the bundle --------------------
+# uv only provides the Python that runs the script: the runtime of the bundle is
+# the archive that embedded_python.json names, checked against its SHA-256.
+uv run --no-project --python 3.11 -- python $EmbeddedPython fetch $Platform $BundleDir
+if ($LASTEXITCODE -ne 0) { throw 'embedded_python.py could not fetch the runtime' }
+$PyDest = Join-Path $BundleDir 'python'
+$env:PYTHONDONTWRITEBYTECODE = '1'
 
-$PyExe = (uv python find $PythonVersion).Trim()
-if (-not $PyExe -or -not (Test-Path $PyExe)) { throw "Could not resolve CPython $PythonVersion via uv" }
-$PyHome = Split-Path -Parent $PyExe
-Write-Host "Using Python home: $PyHome"
-
-if (-not (Test-Path (Join-Path $PyHome 'pythonw.exe'))) {
-  throw "Embedded Python at $PyHome has no pythonw.exe"
+if (-not (Test-Path (Join-Path $PyDest 'pythonw.exe'))) {
+  throw "Embedded Python at $PyDest has no pythonw.exe"
 }
-& (Join-Path $PyHome 'python.exe') -c 'import tkinter' 2>$null
-if ($LASTEXITCODE -ne 0) { throw "Embedded Python at $PyHome has no tkinter; pick another version." }
+& (Join-Path $PyDest 'python.exe') -c 'import tkinter' 2>$null
+if ($LASTEXITCODE -ne 0) { throw 'The embedded Python has no tkinter; pin another build (embedded_python.py).' }
 
 # --- Assemble the bundle ----------------------------------------------------
-$PyDest = Join-Path $BundleDir 'python'
-Write-Host "Copying runtime into $PyDest"
-Copy-Item -Recurse -Force $PyHome $PyDest
-foreach ($junk in @('Lib\test', 'Lib\idlelib', 'Lib\turtledemo', 'Lib\ensurepip')) {
+# site-packages (pip, setuptools) goes too: the simulator does not use it, and
+# each package would bring a licence of its own.
+foreach ($junk in @('Lib\test', 'Lib\idlelib', 'Lib\turtledemo', 'Lib\ensurepip', 'Lib\site-packages', 'Scripts')) {
   $p = Join-Path $PyDest $junk
   if (Test-Path $p) { Remove-Item -Recurse -Force $p }
 }
@@ -110,6 +110,14 @@ Get-ChildItem -Path $TriggersDest -Recurse -Directory -Filter '__pycache__' -Err
 if (-not (Test-Path (Join-Path $TriggersDest 'catalog.json'))) {
   throw 'catalog.json did not make it into the bundle.'
 }
+
+# --- The licences of what the bundle contains --------------------------------
+& (Join-Path $PyDest 'python.exe') $EmbeddedPython finish $Platform $BundleDir $Version
+if ($LASTEXITCODE -ne 0) { throw 'embedded_python.py refused the bundle (above)' }
+Copy-Item -Force (Join-Path $BundleDir 'third-party-notices.txt') `
+  (Join-Path $DistDir "third-party-notices-attack-simulator-$Version-windows-x64.txt")
+Copy-Item -Force (Join-Path $BundleDir 'sbom.cdx.json') `
+  (Join-Path $DistDir "sbom-attack-simulator-$Version-windows-x64.cdx.json")
 
 # --- Compile the launcher with MSVC ----------------------------------------
 $LauncherExe = Join-Path $BundleDir "$AppName.exe"

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Build a double-clickable macOS .app of the EDAMAME Attack Simulator that
-# embeds its own Python runtime plus the EDAMAME trigger scripts and their
-# catalog.json. Recipients do not need Python installed.
+# embeds its own Python runtime (the build that embedded_python.json names) plus
+# the EDAMAME trigger scripts, their catalog.json, the third-party notices and
+# the SBOM. Recipients do not need Python installed.
 #
 # Usage: build_macos_app.sh [OUTPUT_DIR]
 #
@@ -11,14 +12,17 @@
 #                          CI builds this app from the edamame_security checkout
 #                          with the triggers from the edamame_posture checkout.
 # Optional:
-#   EDAMAME_EMBED_PYTHON_VERSION  embedded CPython version (default 3.11)
+#   EDAMAME_NOTICES_GENERATOR     tools/notices/notices.py of an
+#                                 edamame_foundation checkout (default: the one
+#                                 beside this repository)
 #   EDAMAME_CODESIGN_IDENTITY     Developer ID Application identity (CI);
 #                                 unset -> ad-hoc ("-") signing for a local build
 #   EDAMAME_NOTARIZE_PROFILE      notarytool keychain profile (CI) to notarize+staple
 #   EDAMAME_EMBED_ARCH            override the target arch (arm64 / x86_64)
 #
 # The asset version is read from ./VERSION. Prints "ARTIFACT=<path>" as its
-# last stdout line (the produced .zip).
+# last stdout line (the produced .zip); the release's copies of the notices and
+# of the SBOM are beside it.
 set -euo pipefail
 
 PANEL_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -28,7 +32,6 @@ APP_DIR="$DIST_DIR/$APP_NAME.app"
 CONTENTS="$APP_DIR/Contents"
 MACOS="$CONTENTS/MacOS"
 RESOURCES="$CONTENTS/Resources"
-PYTHON_VERSION="${EDAMAME_EMBED_PYTHON_VERSION:-3.11}"
 BUNDLE_ID="com.edamametechnologies.attack-simulator"
 
 # Release tag being built (asset name), read from VERSION; "dev" if absent.
@@ -71,65 +74,21 @@ else
   ARCH="$(uname -m)"
 fi
 
-if ! command -v uv >/dev/null 2>&1; then
-  echo "uv is required to fetch a relocatable CPython (https://github.com/astral-sh/uv)" >&2
-  exit 1
-fi
-
-echo "Installing relocatable CPython ${PYTHON_VERSION} for ${ARCH}..."
-UV_PYTHON_INSTALL_ARGS=()
 case "$ARCH" in
-  arm64|aarch64) UV_PYTHON_INSTALL_ARGS=(--python-platform aarch64-apple-darwin) ;;
-  x86_64|amd64) UV_PYTHON_INSTALL_ARGS=(--python-platform x86_64-apple-darwin) ;;
-esac
-if uv python install "$PYTHON_VERSION" "${UV_PYTHON_INSTALL_ARGS[@]}" >/dev/null 2>&1; then
-  :
-else
-  uv python install "$PYTHON_VERSION" >/dev/null
-fi
-
-PY_BIN="$(uv python find "$PYTHON_VERSION" 2>/dev/null || true)"
-if [[ -z "$PY_BIN" || ! -x "$PY_BIN" ]]; then
-  UV_PY_DIR="${UV_PYTHON_INSTALL_DIR:-$HOME/.local/share/uv/python}"
-  shopt -s nullglob
-  matches=("$UV_PY_DIR"/cpython-${PYTHON_VERSION}*-macos-"$ARCH"-none)
-  if [[ "$ARCH" == "arm64" ]]; then
-    matches+=("$UV_PY_DIR"/cpython-${PYTHON_VERSION}*-macos-aarch64-none)
-  fi
-  shopt -u nullglob
-  if [[ ${#matches[@]} -eq 0 ]]; then
-    echo "No CPython ${PYTHON_VERSION} for ${ARCH} found under $UV_PY_DIR" >&2
-    exit 1
-  fi
-  PY_HOME="$(cd "${matches[0]}" && pwd)"
-  PY_BIN="$PY_HOME/bin/python3"
-else
-  PY_HOME="$(cd "$(dirname "$PY_BIN")/.." && pwd)"
-fi
-
-case "$PY_HOME" in
-  */.local/share/uv/python/*) ;;
+  arm64|aarch64) PLATFORM="aarch64-apple-darwin" ;;
+  x86_64|amd64) PLATFORM="x86_64-apple-darwin" ;;
   *)
-    UV_PY_DIR="${UV_PYTHON_INSTALL_DIR:-$HOME/.local/share/uv/python}"
-    shopt -s nullglob
-    matches=("$UV_PY_DIR"/cpython-${PYTHON_VERSION}*-macos-"$ARCH"-none)
-    if [[ "$ARCH" == "arm64" ]]; then
-      matches+=("$UV_PY_DIR"/cpython-${PYTHON_VERSION}*-macos-aarch64-none)
-    fi
-    shopt -u nullglob
-    if [[ ${#matches[@]} -gt 0 ]]; then
-      PY_HOME="$(cd "${matches[0]}" && pwd)"
-      PY_BIN="$PY_HOME/bin/python3"
-    fi
+    echo "No embedded Python for the architecture $ARCH" >&2
+    exit 1
     ;;
 esac
-echo "Using Python home: $PY_HOME"
-if [[ ! -x "$PY_HOME/bin/python3" ]]; then
-  echo "Could not resolve Python home from $PY_BIN" >&2
-  exit 1
-fi
+
+RUNTIME_DIR="$(mktemp -d)"
+trap 'rm -rf "$RUNTIME_DIR"' EXIT
+python3 "$PANEL_DIR/embedded_python.py" fetch "$PLATFORM" "$RUNTIME_DIR"
+PY_HOME="$RUNTIME_DIR/python"
 if ! "$PY_HOME/bin/python3" -c "import tkinter" >/dev/null 2>&1; then
-  echo "Embedded Python at $PY_HOME has no tkinter; pick another version." >&2
+  echo "The embedded Python has no tkinter; pin another build (embedded_python.py)." >&2
   exit 1
 fi
 
@@ -137,9 +96,15 @@ echo "Assembling $APP_DIR"
 rm -rf "$APP_DIR"
 mkdir -p "$MACOS" "$RESOURCES/triggers" "$RESOURCES/python"
 
+# Left out: what the simulator does not use. _dbm, itcl and thread (Tcl packages)
+# and the packages of site-packages (pip, setuptools) would each bring a licence
+# of their own; embedded_python.py refuses what is not listed.
 rsync -a \
   --delete \
-  --exclude 'BUILD' \
+  --exclude 'lib/python*/site-packages/*' \
+  --exclude 'lib/python*/lib-dynload/_dbm.*' \
+  --exclude 'lib/itcl*' \
+  --exclude 'lib/thread*' \
   --exclude 'include' \
   --exclude 'share' \
   --exclude 'lib/python*/test' \
@@ -192,6 +157,11 @@ assert pathlib.Path(sys.executable).is_file()
 import tkinter as tk
 print(f"embedded python ok: {sys.version.split()[0]} tk={tk.TkVersion}")
 PY
+
+# The licences of what the bundle contains, before it is signed.
+"$RESOURCES/python/bin/python3.11" "$PANEL_DIR/embedded_python.py" finish "$PLATFORM" "$RESOURCES" "$VERSION"
+cp "$RESOURCES/third-party-notices.txt" "$DIST_DIR/third-party-notices-attack-simulator-${VERSION}-macos-${ARCH}.txt"
+cp "$RESOURCES/sbom.cdx.json" "$DIST_DIR/sbom-attack-simulator-${VERSION}-macos-${ARCH}.cdx.json"
 
 xattr -cr "$APP_DIR" 2>/dev/null || true
 

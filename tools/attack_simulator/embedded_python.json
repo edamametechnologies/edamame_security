@@ -1,0 +1,217 @@
+{
+  "version": "3.11.18",
+  "tag": "20261215",
+  "project": "https://github.com/astral-sh/python-build-standalone",
+  "archives": {
+    "aarch64-apple-darwin": {
+      "name": "cpython-3.11.18+20261215-aarch64-apple-darwin-install_only_stripped.tar.gz",
+      "sha256": "4532afc17efb9c01267f8ff8e691b5cbd7479e5dfa77c8987043c8d6124af2c8"
+    },
+    "x86_64-apple-darwin": {
+      "name": "cpython-3.11.18+20261215-x86_64-apple-darwin-install_only_stripped.tar.gz",
+      "sha256": "56b1ed9e7e9a6b70e827026058a0fdba5bbaab843df22d0da376a05a99feea15"
+    },
+    "x86_64-unknown-linux-gnu": {
+      "name": "cpython-3.11.18+20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "5f30d27b1b62ad31d6a229d8da25a8d331fecde5ee64f8aef0ed53be0dadd0a3"
+    },
+    "x86_64-pc-windows-msvc": {
+      "name": "cpython-3.11.18+20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+      "sha256": "6d08094757f2f7a0dc7bd6f64bdbd4cab2210c4ba203344cd496b1d506c0379e"
+    }
+  },
+  "libraries": {
+    "aarch64-apple-darwin": {
+      "_bz2": [
+        "LICENSE.bzip2.txt"
+      ],
+      "_ctypes": [
+        "LICENSE.libffi.txt"
+      ],
+      "_decimal": [
+        "LICENSE.mpdecimal.txt"
+      ],
+      "_elementtree": [
+        "LICENSE.expat.txt"
+      ],
+      "_hashlib": [
+        "LICENSE.openssl-3.txt"
+      ],
+      "_lzma": [
+        "LICENSE.liblzma.txt"
+      ],
+      "_sqlite3": [
+        "LICENSE.sqlite.txt"
+      ],
+      "_ssl": [
+        "LICENSE.openssl-3.txt"
+      ],
+      "_tkinter": [
+        "LICENSE.tcl.txt"
+      ],
+      "_uuid": [
+        "LICENSE.libuuid.txt"
+      ],
+      "pyexpat": [
+        "LICENSE.expat.txt"
+      ]
+    },
+    "x86_64-apple-darwin": {
+      "_bz2": [
+        "LICENSE.bzip2.txt"
+      ],
+      "_ctypes": [
+        "LICENSE.libffi.txt"
+      ],
+      "_decimal": [
+        "LICENSE.mpdecimal.txt"
+      ],
+      "_elementtree": [
+        "LICENSE.expat.txt"
+      ],
+      "_hashlib": [
+        "LICENSE.openssl-3.txt"
+      ],
+      "_lzma": [
+        "LICENSE.liblzma.txt"
+      ],
+      "_sqlite3": [
+        "LICENSE.sqlite.txt"
+      ],
+      "_ssl": [
+        "LICENSE.openssl-3.txt"
+      ],
+      "_tkinter": [
+        "LICENSE.tcl.txt"
+      ],
+      "_uuid": [
+        "LICENSE.libuuid.txt"
+      ],
+      "pyexpat": [
+        "LICENSE.expat.txt"
+      ]
+    },
+    "x86_64-unknown-linux-gnu": {
+      "_bz2": [
+        "LICENSE.bzip2.txt"
+      ],
+      "_ctypes": [
+        "LICENSE.libffi.txt"
+      ],
+      "_curses": [
+        "LICENSE.ncurses.txt"
+      ],
+      "_curses_panel": [
+        "LICENSE.ncurses.txt"
+      ],
+      "_dbm": [
+        "LICENSE.bdb.txt"
+      ],
+      "_decimal": [
+        "LICENSE.mpdecimal.txt"
+      ],
+      "_elementtree": [
+        "LICENSE.expat.txt"
+      ],
+      "_hashlib": [
+        "LICENSE.openssl-3.txt"
+      ],
+      "_lzma": [
+        "LICENSE.liblzma.txt"
+      ],
+      "_sqlite3": [
+        "LICENSE.sqlite.txt"
+      ],
+      "_ssl": [
+        "LICENSE.openssl-3.txt"
+      ],
+      "_tkinter": [
+        "LICENSE.expat.txt",
+        "LICENSE.fontconfig.txt",
+        "LICENSE.freetype.txt",
+        "LICENSE.libX11.txt",
+        "LICENSE.libXau.txt",
+        "LICENSE.libXft.txt",
+        "LICENSE.libXrender.txt",
+        "LICENSE.libxcb.txt",
+        "LICENSE.tcl.txt"
+      ],
+      "_uuid": [
+        "LICENSE.libuuid.txt"
+      ],
+      "pyexpat": [
+        "LICENSE.expat.txt"
+      ],
+      "readline": [
+        "LICENSE.libedit.txt",
+        "LICENSE.ncurses.txt"
+      ],
+      "zlib": [
+        "LICENSE.zlib.txt"
+      ]
+    },
+    "x86_64-pc-windows-msvc": {
+      "_bz2": [
+        "LICENSE.bzip2.txt"
+      ],
+      "_ctypes": [
+        "LICENSE.libffi.txt"
+      ],
+      "_hashlib": [
+        "LICENSE.openssl-3.txt"
+      ],
+      "_lzma": [
+        "LICENSE.liblzma.txt"
+      ],
+      "_sqlite3": [
+        "LICENSE.sqlite.txt"
+      ],
+      "_ssl": [
+        "LICENSE.openssl-3.txt"
+      ],
+      "_tkinter": [
+        "LICENSE.tcl.txt",
+        "LICENSE.tix.txt"
+      ]
+    }
+  },
+  "built_in": {
+    "aarch64-apple-darwin": [
+      "_hashlib",
+      "_ssl"
+    ],
+    "x86_64-apple-darwin": [
+      "_hashlib",
+      "_ssl"
+    ],
+    "x86_64-unknown-linux-gnu": [
+      "_hashlib",
+      "_ssl"
+    ],
+    "x86_64-pc-windows-msvc": []
+  },
+  "licenses": {
+    "LICENSE.bzip2.txt": "1f38bbc7caacafd65169276d759c0d88c991b753b643ce35d0e45ea1971dd441",
+    "LICENSE.cpython.txt": "86e61415828a8b5b06ec8d024e6f086ce155a8b85fd0c419c0ba4dc004e74fdd",
+    "LICENSE.expat.txt": "122f2c27000472a201d337b9b31f7eb2b52d091b02857061a8880371612d9534",
+    "LICENSE.fontconfig.txt": "51a51aa9823704fd90bccc616cdd17ebabb5b2b3e9cbde886ca02c7002288067",
+    "LICENSE.freetype.txt": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f",
+    "LICENSE.libX11.txt": "ebd542b775e774a0975160fd5b743ebbcc5fcd77bda2850c503f227cea4f6b51",
+    "LICENSE.libXau.txt": "56abe29bb1d9806a9e04fa9f80fed2c0f18027594df3f098148d814aef6bddfa",
+    "LICENSE.libXft.txt": "dd76e24232588a6207bcfff780663055cf189ab00b277a342c8eea6b1802bd00",
+    "LICENSE.libXrender.txt": "bbe1db89c48816c48248796adac91defd8fbde1141b145f01511781ab87f29a1",
+    "LICENSE.libedit.txt": "29cea33c32bbc9785142386377915612a2fa786482c46843383384aded2e09b1",
+    "LICENSE.libffi.txt": "deaf3a42effb551a5b140fa9afefed183a27f1341c6d1bf430d106a5e6931fc0",
+    "LICENSE.liblzma.txt": "9a4062de0a2c388a98cf35a35d348b62fa97c838a71c3c28ee1a2d7d0a565b02",
+    "LICENSE.libuuid.txt": "122ee1f7e258f2c3c0e538a75c037684f420454bf3850ddc74ce750bbf5fe86b",
+    "LICENSE.libxcb.txt": "c5ffbfeaa501071ceeb97b7de2c0d703fdaa35de01c0fb6cbac1c28453a3e9fd",
+    "LICENSE.mpdecimal.txt": "669512af7219f58be03a398766d7c9da11a3b3df9d3f05cb74c5ceca25c8da3b",
+    "LICENSE.ncurses.txt": "87a4c4442337b8968ef956031c406b74f9cb7149b7ba87311bdaba534816201c",
+    "LICENSE.openssl-3.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+    "LICENSE.sqlite.txt": "38bef3d28b24f145ea293bd3b6eb4b20396982abc8303128fb493986ea5bc719",
+    "LICENSE.tcl.txt": "c0a69a2bfd757361ec7e6143973b103c90409316b49e9c88db26ad6388e79f16",
+    "LICENSE.tix.txt": "3ac5cdd0bef6c43ce34c6a7ced452081d9e5a0bf94082b9f9147d23ec9e214f5",
+    "LICENSE.zlib.txt": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+    "cpython-incorporated-software.txt": "1835fb4a59a938efba4589d8d161d7849c0d33aa601cb4a9225e88d52c703540"
+  }
+}

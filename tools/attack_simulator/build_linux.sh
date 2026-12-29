@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Build a self-contained Linux bundle of the EDAMAME Attack Simulator that
-# embeds its own standalone CPython (fetched with uv) plus the EDAMAME trigger
-# scripts, their catalog.json, and a run.sh launcher. Recipients do not need
-# Python installed. No code signing on Linux.
+# embeds its own standalone CPython (the build that embedded_python.json names)
+# plus the EDAMAME trigger scripts, their catalog.json, a run.sh launcher, the
+# third-party notices and the SBOM. Recipients do not need Python installed. No
+# code signing on Linux.
 #
 # Usage: build_linux.sh [OUTPUT_DIR]
 #
@@ -10,15 +11,17 @@
 #   EDAMAME_TRIGGERS_DIR   the edamame_posture trigger scripts
 #                          (tests/security/triggers), which carry catalog.json.
 # Optional:
-#   EDAMAME_EMBED_PYTHON_VERSION  embedded CPython version (default 3.11)
+#   EDAMAME_NOTICES_GENERATOR  tools/notices/notices.py of an edamame_foundation
+#                          checkout (default: the one beside this repository)
 #
 # The asset version is read from ./VERSION. Prints "ARTIFACT=<path>" as its
-# last stdout line (the produced .tar.gz).
+# last stdout line (the produced .tar.gz); the release's copies of the notices
+# and of the SBOM are beside it.
 set -euo pipefail
 
 PANEL_DIR="$(cd "$(dirname "$0")" && pwd)"
 DIST_DIR="${1:-$PANEL_DIR/dist}"
-PYTHON_VERSION="${EDAMAME_EMBED_PYTHON_VERSION:-3.11}"
+PLATFORM="x86_64-unknown-linux-gnu"
 APP_NAME="edamame-attack-simulator"
 BUNDLE_DIR="$DIST_DIR/$APP_NAME"
 
@@ -47,28 +50,12 @@ if [[ ! -f "$TRIGGERS_SRC/catalog.json" ]]; then
   exit 1
 fi
 
-if ! command -v uv >/dev/null 2>&1; then
-  echo "uv is required to fetch a relocatable CPython (https://github.com/astral-sh/uv)" >&2
-  exit 1
-fi
-
-export UV_PYTHON_PREFERENCE=only-managed
-echo "Installing relocatable CPython ${PYTHON_VERSION} (x86_64)..."
-uv python install "$PYTHON_VERSION"
-
-PY_BIN="$(uv python find "$PYTHON_VERSION" 2>/dev/null || true)"
-if [[ -z "$PY_BIN" || ! -x "$PY_BIN" ]]; then
-  echo "Could not resolve CPython ${PYTHON_VERSION} via uv" >&2
-  exit 1
-fi
-PY_HOME="$(cd "$(dirname "$PY_BIN")/.." && pwd)"
-echo "Using Python home: $PY_HOME"
-if [[ ! -x "$PY_HOME/bin/python3" ]]; then
-  echo "Could not resolve Python home from $PY_BIN" >&2
-  exit 1
-fi
+RUNTIME_DIR="$(mktemp -d)"
+trap 'rm -rf "$RUNTIME_DIR"' EXIT
+python3 "$PANEL_DIR/embedded_python.py" fetch "$PLATFORM" "$RUNTIME_DIR"
+PY_HOME="$RUNTIME_DIR/python"
 if ! "$PY_HOME/bin/python3" -c "import tkinter" >/dev/null 2>&1; then
-  echo "Embedded Python at $PY_HOME has no tkinter; pick another version." >&2
+  echo "The embedded Python has no tkinter; pin another build (embedded_python.py)." >&2
   exit 1
 fi
 
@@ -76,7 +63,14 @@ echo "Assembling $BUNDLE_DIR"
 rm -rf "$BUNDLE_DIR"
 mkdir -p "$BUNDLE_DIR/python" "$BUNDLE_DIR/triggers"
 
+# Left out: what the simulator does not use. _dbm (Berkeley DB), itcl and thread
+# (Tcl packages) and the packages of site-packages (pip, setuptools) would each
+# bring a licence of their own; embedded_python.py refuses what is not listed.
 rsync -a \
+  --exclude 'lib/python*/site-packages/*' \
+  --exclude 'lib/python*/lib-dynload/_dbm.*' \
+  --exclude 'lib/itcl*' \
+  --exclude 'lib/thread*' \
   --exclude 'include' \
   --exclude 'share' \
   --exclude 'lib/python*/test' \
@@ -106,10 +100,16 @@ if [[ ! -f "$BUNDLE_DIR/triggers/catalog.json" ]]; then
   exit 1
 fi
 
+export PYTHONDONTWRITEBYTECODE=1
 "$BUNDLE_DIR/python/bin/python3" - <<'PY'
 import tkinter, sys
 print(f"embedded python ok: {sys.version.split()[0]} tk={tkinter.TkVersion}")
 PY
+
+# The licences of what the bundle contains, before it is sealed.
+"$BUNDLE_DIR/python/bin/python3" "$PANEL_DIR/embedded_python.py" finish "$PLATFORM" "$BUNDLE_DIR" "$VERSION"
+cp "$BUNDLE_DIR/third-party-notices.txt" "$DIST_DIR/third-party-notices-attack-simulator-${VERSION}-linux-x64.txt"
+cp "$BUNDLE_DIR/sbom.cdx.json" "$DIST_DIR/sbom-attack-simulator-${VERSION}-linux-x64.cdx.json"
 
 TAR_NAME="edamame-attack-simulator-linux-x64-${VERSION}.tar.gz"
 TAR_PATH="$DIST_DIR/$TAR_NAME"

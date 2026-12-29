@@ -1,0 +1,458 @@
+{
+  "about": "The third-party software in the bundles of the Attack Simulator: the Python runtime that embedded_python.json names, and the libraries inside it. embedded_python.py checks a bundle against this list and gives it to the notices generator; `embedded_python.py pin` sets the versions of the entries with `download`, their name in the download list of python-build-standalone.",
+  "components": [
+    {
+      "name": "CPython",
+      "version": "3.11.18",
+      "license": "Python-2.0 AND CNRI-Python",
+      "license_files": [
+        "licenses/LICENSE.cpython.txt",
+        "licenses/cpython-incorporated-software.txt"
+      ],
+      "note": "built by the project python-build-standalone; python/python-build.json names the build",
+      "source": "https://github.com/python/cpython",
+      "purl": "pkg:github/python/cpython@v{version}",
+      "cpe": "cpe:2.3:a:python:python:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "OpenSSL",
+      "version": "3.5.10",
+      "download": "openssl-3.5",
+      "license": "Apache-2.0",
+      "license_files": [
+        "licenses/LICENSE.openssl-3.txt"
+      ],
+      "source": "https://github.com/openssl/openssl",
+      "purl": "pkg:github/openssl/openssl@openssl-{version}",
+      "cpe": "cpe:2.3:a:openssl:openssl:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "SQLite",
+      "version": "3.55.0",
+      "download": "sqlite",
+      "license_name": "Public domain",
+      "license_files": [
+        "licenses/LICENSE.sqlite.txt"
+      ],
+      "source": "https://sqlite.org",
+      "purl": "pkg:generic/sqlite@{version}",
+      "cpe": "cpe:2.3:a:sqlite:sqlite:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "bzip2",
+      "version": "1.0.8",
+      "download": "bzip2",
+      "license": "bzip2-1.0.6",
+      "license_files": [
+        "licenses/LICENSE.bzip2.txt"
+      ],
+      "source": "https://sourceware.org/bzip2/",
+      "purl": "pkg:generic/bzip2@{version}",
+      "cpe": "cpe:2.3:a:bzip:bzip2:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "XZ Utils (liblzma)",
+      "version": "5.8.5",
+      "download": "xz",
+      "license": "0BSD",
+      "license_files": [
+        "licenses/LICENSE.liblzma.txt"
+      ],
+      "source": "https://tukaani.org/xz/",
+      "purl": "pkg:generic/xz@{version}",
+      "cpe": "cpe:2.3:a:tukaani:xz:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "libffi",
+      "version": "3.8.3",
+      "download": "libffi",
+      "license": "MIT",
+      "license_files": [
+        "licenses/LICENSE.libffi.txt"
+      ],
+      "source": "https://github.com/libffi/libffi",
+      "purl": "pkg:github/libffi/libffi@v{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "Expat",
+      "when": {
+        "platforms": [
+          "linux",
+          "macos"
+        ]
+      },
+      "version": "2.11.0",
+      "download": "expat",
+      "license": "MIT",
+      "license_files": [
+        "licenses/LICENSE.expat.txt"
+      ],
+      "source": "https://github.com/libexpat/libexpat",
+      "purl": "pkg:generic/expat@{version}",
+      "cpe": "cpe:2.3:a:libexpat_project:libexpat:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "Expat",
+      "when": {
+        "platforms": [
+          "windows"
+        ]
+      },
+      "version": "2.9.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses/LICENSE.expat.txt"
+      ],
+      "note": "the copy in the sources of CPython",
+      "source": "https://github.com/libexpat/libexpat",
+      "purl": "pkg:generic/expat@{version}",
+      "cpe": "cpe:2.3:a:libexpat_project:libexpat:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "libmpdec",
+      "when": {
+        "platforms": [
+          "linux",
+          "macos"
+        ]
+      },
+      "version": "4.0.0",
+      "download": "mpdecimal",
+      "license": "BSD-2-Clause",
+      "license_files": [
+        "licenses/LICENSE.mpdecimal.txt"
+      ],
+      "source": "https://www.bytereef.org/mpdecimal/",
+      "purl": "pkg:generic/mpdecimal@{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "libmpdec",
+      "when": {
+        "platforms": [
+          "windows"
+        ]
+      },
+      "version": "2.5.1",
+      "license": "BSD-2-Clause",
+      "license_files": [
+        "licenses/LICENSE.mpdecimal.txt"
+      ],
+      "note": "the copy in the sources of CPython",
+      "source": "https://www.bytereef.org/mpdecimal/",
+      "purl": "pkg:generic/mpdecimal@{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "libuuid",
+      "when": {
+        "platforms": [
+          "linux",
+          "macos"
+        ]
+      },
+      "version": "1.0.3",
+      "download": "uuid",
+      "license": "BSD-3-Clause",
+      "license_files": [
+        "licenses/LICENSE.libuuid.txt"
+      ],
+      "source": "https://sourceforge.net/projects/libuuid/",
+      "purl": "pkg:generic/libuuid@{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "Tcl",
+      "when": {
+        "platforms": [
+          "linux",
+          "macos"
+        ]
+      },
+      "version": "9.0.5",
+      "download": "tcl",
+      "license": "TCL",
+      "license_files": [
+        "licenses/LICENSE.tcl.txt"
+      ],
+      "source": "https://www.tcl-lang.org",
+      "purl": "pkg:generic/tcl@{version}",
+      "cpe": "cpe:2.3:a:tcl:tcl:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "Tk",
+      "when": {
+        "platforms": [
+          "linux",
+          "macos"
+        ]
+      },
+      "version": "9.0.5",
+      "download": "tk",
+      "license": "TCL",
+      "license_files": [
+        "licenses/LICENSE.tcl.txt"
+      ],
+      "source": "https://www.tcl-lang.org",
+      "purl": "pkg:generic/tk@{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "Tcl",
+      "when": {
+        "platforms": [
+          "windows"
+        ]
+      },
+      "version": "8.6.15",
+      "download": "tk-windows-bin-8615",
+      "license": "TCL",
+      "license_files": [
+        "licenses/LICENSE.tcl.txt"
+      ],
+      "source": "https://www.tcl-lang.org",
+      "purl": "pkg:generic/tcl@{version}",
+      "cpe": "cpe:2.3:a:tcl:tcl:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "Tk",
+      "when": {
+        "platforms": [
+          "windows"
+        ]
+      },
+      "version": "8.6.15",
+      "download": "tk-windows-bin-8615",
+      "license": "TCL",
+      "license_files": [
+        "licenses/LICENSE.tcl.txt"
+      ],
+      "source": "https://www.tcl-lang.org",
+      "purl": "pkg:generic/tk@{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "Tix",
+      "when": {
+        "platforms": [
+          "windows"
+        ]
+      },
+      "version": "8.4.3.6",
+      "download": "tix",
+      "license": "TCL",
+      "license_files": [
+        "licenses/LICENSE.tix.txt"
+      ],
+      "source": "https://github.com/python/cpython-source-deps",
+      "purl": "pkg:generic/tix@{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "zlib",
+      "when": {
+        "platforms": [
+          "linux",
+          "windows"
+        ]
+      },
+      "version": "1.4",
+      "download": "zlib",
+      "license": "Zlib",
+      "license_files": [
+        "licenses/LICENSE.zlib.txt"
+      ],
+      "source": "https://github.com/madler/zlib",
+      "purl": "pkg:github/madler/zlib@v{version}",
+      "cpe": "cpe:2.3:a:zlib:zlib:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "zlib",
+      "when": {
+        "platforms": [
+          "windows"
+        ]
+      },
+      "version": "1.3.1",
+      "license": "Zlib",
+      "license_files": [
+        "licenses/LICENSE.zlib.txt"
+      ],
+      "note": "the copy that comes with Tcl (zlib1.dll)",
+      "source": "https://github.com/madler/zlib",
+      "purl": "pkg:github/madler/zlib@v{version}",
+      "cpe": "cpe:2.3:a:zlib:zlib:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "ncurses",
+      "when": {
+        "platforms": [
+          "linux"
+        ]
+      },
+      "version": "6.5",
+      "download": "ncurses",
+      "license": "X11",
+      "license_files": [
+        "licenses/LICENSE.ncurses.txt"
+      ],
+      "source": "https://invisible-island.net/ncurses/",
+      "purl": "pkg:generic/ncurses@{version}",
+      "cpe": "cpe:2.3:a:gnu:ncurses:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "libedit",
+      "when": {
+        "platforms": [
+          "linux"
+        ]
+      },
+      "version": "20260512-3.1",
+      "download": "libedit",
+      "license": "BSD-3-Clause",
+      "license_files": [
+        "licenses/LICENSE.libedit.txt"
+      ],
+      "source": "https://thrysoee.dk/editline/",
+      "purl": "pkg:generic/libedit@{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "libX11",
+      "when": {
+        "platforms": [
+          "linux"
+        ]
+      },
+      "version": "1.8.14",
+      "download": "libX11",
+      "license": "MIT AND X11",
+      "license_files": [
+        "licenses/LICENSE.libX11.txt"
+      ],
+      "source": "https://gitlab.freedesktop.org/xorg/lib/libx11",
+      "purl": "pkg:generic/libX11@{version}",
+      "cpe": "cpe:2.3:a:x.org:libx11:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "libXau",
+      "when": {
+        "platforms": [
+          "linux"
+        ]
+      },
+      "version": "1.0.12",
+      "download": "libXau",
+      "license": "MIT",
+      "license_files": [
+        "licenses/LICENSE.libXau.txt"
+      ],
+      "source": "https://gitlab.freedesktop.org/xorg/lib/libxau",
+      "purl": "pkg:generic/libXau@{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "libxcb",
+      "when": {
+        "platforms": [
+          "linux"
+        ]
+      },
+      "version": "1.17.0",
+      "download": "libxcb",
+      "license": "MIT",
+      "license_files": [
+        "licenses/LICENSE.libxcb.txt"
+      ],
+      "source": "https://gitlab.freedesktop.org/xorg/lib/libxcb",
+      "purl": "pkg:generic/libxcb@{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "libXft",
+      "when": {
+        "platforms": [
+          "linux"
+        ]
+      },
+      "version": "2.3.9",
+      "download": "libXft",
+      "license": "MIT",
+      "license_files": [
+        "licenses/LICENSE.libXft.txt"
+      ],
+      "source": "https://gitlab.freedesktop.org/xorg/lib/libxft",
+      "purl": "pkg:generic/libXft@{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "libXrender",
+      "when": {
+        "platforms": [
+          "linux"
+        ]
+      },
+      "version": "0.9.12",
+      "download": "libXrender",
+      "license": "MIT",
+      "license_files": [
+        "licenses/LICENSE.libXrender.txt"
+      ],
+      "source": "https://gitlab.freedesktop.org/xorg/lib/libxrender",
+      "purl": "pkg:generic/libXrender@{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "Fontconfig",
+      "when": {
+        "platforms": [
+          "linux"
+        ]
+      },
+      "version": "2.17.1",
+      "download": "fontconfig",
+      "license": "MIT",
+      "license_files": [
+        "licenses/LICENSE.fontconfig.txt"
+      ],
+      "source": "https://www.freedesktop.org/wiki/Software/fontconfig/",
+      "purl": "pkg:generic/fontconfig@{version}",
+      "group": "Python and its libraries"
+    },
+    {
+      "name": "FreeType",
+      "when": {
+        "platforms": [
+          "linux"
+        ]
+      },
+      "version": "2.14.1",
+      "download": "freetype",
+      "license": "FTL",
+      "license_files": [
+        "licenses/LICENSE.freetype.txt"
+      ],
+      "copyright": [
+        "Portions of this software are copyright (c) The FreeType Project (https://freetype.org). All rights reserved."
+      ],
+      "source": "https://freetype.org",
+      "purl": "pkg:generic/freetype@{version}",
+      "cpe": "cpe:2.3:a:freetype:freetype:{version}:*:*:*:*:*:*:*",
+      "group": "Python and its libraries"
+    }
+  ]
+}

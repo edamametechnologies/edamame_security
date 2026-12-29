@@ -114,17 +114,38 @@ technical audience.
 
 ## Building from source
 
-You need [`uv`](https://github.com/astral-sh/uv) (it fetches the standalone
-CPython that gets bundled). Point `EDAMAME_TRIGGERS_DIR` at the EDAMAME trigger
-scripts, which carry the scenario catalog:
+You need Python 3.9 or later (on Windows,
+[`uv`](https://github.com/astral-sh/uv) provides it) and `curl`. Point
+`EDAMAME_TRIGGERS_DIR` at the EDAMAME trigger scripts, which carry the scenario
+catalog, and `EDAMAME_NOTICES_GENERATOR` at the notices generator of
+[edamame_foundation](https://github.com/edamametechnologies/edamame_foundation)
+(not needed when that repository is checked out beside this one):
 
 ```sh
 export EDAMAME_TRIGGERS_DIR=/path/to/edamame_posture/tests/security/triggers
+export EDAMAME_NOTICES_GENERATOR=/path/to/edamame_foundation/tools/notices/notices.py
 
 tools/attack_simulator/build_macos_app.sh   out_dir               # macOS
 tools/attack_simulator/build_linux.sh        out_dir              # Linux
 pwsh tools/attack_simulator/build_windows.ps1 -DistDir out_dir    # Windows
 ```
 
-Each script embeds a standalone CPython, copies in the triggers and their
-`catalog.json`, and prints the produced artifact path as `ARTIFACT=...`.
+Each script embeds the standalone CPython that `embedded_python.json` names
+(version, build and SHA-256), copies in the triggers and their `catalog.json`,
+and prints the produced artifact path as `ARTIFACT=...`.
+
+## Third-party software
+
+Each bundle contains the notices of the software in it
+(`third-party-notices.txt`, in `Contents/Resources` of the macOS app), its SBOM
+in the CycloneDX format (`sbom.cdx.json`), and the name of its Python build
+(`python/python-build.json`). A build stops when a licence text is missing. To
+move to another build of Python:
+
+```sh
+python3 tools/attack_simulator/embedded_python.py pin 3.11.18 20261215
+```
+
+This reads the release of that name of
+[python-build-standalone](https://github.com/astral-sh/python-build-standalone)
+and updates `embedded_python.json`, `third_party.json` and `licenses/`.
