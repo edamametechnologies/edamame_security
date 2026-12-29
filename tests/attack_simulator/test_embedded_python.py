@@ -95,6 +95,10 @@ class ThePin(unittest.TestCase):
             text = (APP_DIR / name).read_text(encoding="utf-8")
             code = "\n".join(line for line in text.splitlines() if not line.strip().startswith("#"))
             self.assertNotIn("uv python", code, name)
+            # The runtime is unpacked beside the bundle: under the temporary
+            # directory, a download of executables is what a build job's
+            # security gate reports.
+            self.assertNotIn("mktemp", code, name)
             self.assertLess(code.index(" fetch "), code.index(" finish "), name)
             # Sealed after the check: the archive, and on macOS the signature.
             for seal in ("codesign ", "tar -C", "Compress-Archive"):

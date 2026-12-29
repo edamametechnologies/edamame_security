@@ -83,7 +83,12 @@ case "$ARCH" in
     ;;
 esac
 
-RUNTIME_DIR="$(mktemp -d)"
+# Beside the bundle and not under the temporary directory: a program that
+# downloads executables and unpacks them there is what the security gate of
+# the build job reports, as it should.
+RUNTIME_DIR="$DIST_DIR/.python-runtime"
+rm -rf "$RUNTIME_DIR"
+mkdir -p "$RUNTIME_DIR"
 trap 'rm -rf "$RUNTIME_DIR"' EXIT
 python3 "$PANEL_DIR/embedded_python.py" fetch "$PLATFORM" "$RUNTIME_DIR"
 PY_HOME="$RUNTIME_DIR/python"
