@@ -1936,6 +1936,22 @@
               }
             },
             {
+              "name": "agent_kill_switch",
+              "scroll": 1,
+              "title": {
+                "en": "Kill Switch – Warn, Stop or Quarantine an AI Agent",
+                "fr": "Coupe-circuit – Avertir, arrêter ou mettre en quarantaine un agent IA"
+              },
+              "visual": {
+                "en": "The Kill switch card has two triggers, both off until you or your organization turn them on. An agent that breaks the AI policy: Off, Warn, Stop or Quarantine. An agent showing a confirmed critical attack: Off, Warn or Stop. Warn stops nothing and tells you what would be stopped. Stop ends the agent after a notice of 60 seconds, then each time it starts, until the cause is fixed. Quarantine does the same and locks the agent's own programs, so that it cannot be started. Under the triggers the card names each agent concerned, the cause, whether it is blocked or in quarantine, and why when a setting is not in force. Desktop only.",
+                "fr": "La carte Coupe-circuit a deux déclencheurs, désactivés tant que vous ou votre organisation ne les activez pas. Un agent qui enfreint la politique IA : Désactivé, Avertir, Arrêter ou Quarantaine. Un agent présentant une attaque critique confirmée : Désactivé, Avertir ou Arrêter. Avertir n'arrête rien et vous dit ce qui serait arrêté. Arrêter met fin à l'agent après un préavis de 60 secondes, puis à chaque démarrage, jusqu'à la correction de la cause. Quarantaine fait de même et verrouille les programmes de l'agent, qui ne peut donc plus être démarré. Sous les déclencheurs, la carte nomme chaque agent concerné, la cause, s'il est bloqué ou en quarantaine, et la raison lorsqu'un réglage n'est pas en vigueur. Sur ordinateur uniquement."
+              },
+              "description": {
+                "en": "Start with Warn to see which agents your AI policy would stop, then choose Stop or Quarantine. A quarantine changes only the permission to run the agent's programs and ends by itself when the cause is fixed. Your organization can set and lock both triggers; the kill switch works while protection is on.",
+                "fr": "Commencez par Avertir pour voir quels agents votre politique IA arrêterait, puis choisissez Arrêter ou Quarantaine. Une quarantaine ne change que l'autorisation d'exécuter les programmes de l'agent et prend fin d'elle-même lorsque la cause est corrigée. Votre organisation peut régler et verrouiller les deux déclencheurs ; le coupe-circuit agit tant que la protection est activée."
+              }
+            },
+            {
               "name": "own_llm",
               "scroll": 1,
               "title": {
